@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIM-ENGAGE — Faculty Evaluation Form</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono:wght@400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1a2340;
+    --navy-mid: #243055;
+    --navy-light: #2e3d6b;
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --gold-pale: #fdf6e3;
+    --purple-soft: #eeedfe;
+    --purple-mid: #534ab7;
+    --purple-border: #afa9ec;
+    --teal-soft: #e1f5ee;
+    --teal-text: #085041;
+    --teal-border: #5dcaa5;
+    --amber-soft: #faeeda;
+    --amber-text: #633806;
+    --amber-border: #ef9f27;
+    --red-soft: #fcebeb;
+    --red-text: #791f1f;
+    --red-border: #f09595;
+    --green-soft: #eaf3de;
+    --green-text: #27500a;
+    --green-border: #97c459;
+    --gray-50: #f8f8f6;
+    --gray-100: #f0efe9;
+    --gray-200: #e0dfd8;
+    --gray-400: #9a9890;
+    --gray-600: #5f5e5a;
+    --text: #1a1a18;
+    --text-muted: #5f5e5a;
+    --text-hint: #9a9890;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.2);
+    --radius: 8px;
+    --radius-lg: 12px;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font);
+    font-size: 14px;
+    background: var(--gray-50);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Canvas chrome ── */
+  .canvas-topbar {
+    background: #e66000;
+    padding: 0 20px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .canvas-logo {
+    color: #fff;
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+  .canvas-sep { color: rgba(255,255,255,0.4); font-size: 18px; }
+  .canvas-crumb { color: rgba(255,255,255,0.75); font-size: 13px; }
+  .canvas-crumb.active { color: #fff; font-weight: 500; }
+
+  .canvas-subnav {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0 20px;
+    overflow-x: auto;
+  }
+  .subnav-tab {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color .15s, border-color .15s;
+  }
+  .subnav-tab:hover { color: var(--text); }
+  .subnav-tab.active { color: #e66000; border-bottom-color: #e66000; font-weight: 500; }
+
+  /* ── Layout ── */
+  .layout {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+
+  .page-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .page-meta {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .page-meta span { display: flex; align-items: center; gap: 4px; }
+
+  /* ── Panels ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── Cards ── */
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 16px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ── Field ── */
+  .field { margin-bottom: 18px; }
+  .field:last-child { margin-bottom: 0; }
+  .label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .required { color: #e24b4a; }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: var(--font);
+    color: var(--text);
+    background: #fff;
+    resize: vertical;
+    transition: border-color .15s;
+    line-height: 1.6;
+  }
+  textarea:focus, input[type="text"]:focus {
+    outline: none;
+    border-color: var(--purple-mid);
+    box-shadow: 0 0 0 3px rgba(83,74,183,0.1);
+  }
+
+  select {
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: var(--font);
+    background: #fff;
+    color: var(--text);
+  }
+
+  /* ── Milestone tags ── */
+  .tag-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .tag.blue { background: #e6f1fb; color: #0c447c; border: 1px solid #85b7eb; }
+  .tag.purple { background: var(--purple-soft); color: #3c3489; border: 1px solid var(--purple-border); }
+  .ai-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--purple-mid);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 500;
+    padding: 1px 5px;
+    border-radius: 4px;
+    letter-spacing: .3px;
+  }
+
+  /* ── Rating buttons ── */
+  .rating-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .rating-btn {
+    padding: 6px 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    font-size: 13px;
+    font-family: var(--font);
+    cursor: pointer;
+    background: #fff;
+    color: var(--text);
+    transition: all .15s;
+  }
+  .rating-btn:hover { background: var(--gray-100); }
+  .rating-btn.sel { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: var(--font);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn-primary:hover { background: var(--navy-mid); }
+  .btn-ai {
+    background: var(--purple-soft);
+    color: #3c3489;
+    border-color: var(--purple-border);
+  }
+  .btn-ai:hover { background: #dddcfc; }
+  .btn-ghost { background: #fff; color: var(--text-muted); border-color: var(--border-strong); }
+  .btn-ghost:hover { background: var(--gray-100); }
+  .btn-accept { background: var(--green-soft); color: var(--green-text); border-color: var(--green-border); }
+  .btn-accept:hover { background: #d0e8b8; }
+  .btn-reject { background: var(--red-soft); color: var(--red-text); border-color: var(--red-border); }
+  .btn-reject:hover { background: #f4c8c8; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  /* ── Spinner ── */
+  .spinner {
+    display: inline-block;
+    width: 13px; height: 13px;
+    border: 2px solid var(--purple-border);
+    border-top-color: var(--purple-mid);
+    border-radius: 50%;
+    animation: spin .6s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── AI Draft box ── */
+  .ai-draft {
+    background: var(--purple-soft);
+    border: 1px solid var(--purple-border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-top: 12px;
+    display: none;
+  }
+  .ai-draft.show { display: block; }
+  .ai-draft-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .ai-draft-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--purple-mid);
+    letter-spacing: .4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ai-draft-text {
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--text);
+  }
+  .ai-warn {
+    font-size: 11px;
+    color: #534ab7;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--purple-border);
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  /* ── Quality score ── */
+  .quality-card {
+    background: var(--gray-100);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .quality-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .quality-title { font-size: 13px; font-weight: 500; }
+  .quality-score { font-size: 18px; font-weight: 500; }
+  .bar-bg {
+    height: 8px;
+    background: var(--gray-200);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width .5s ease, background .5s ease;
+  }
+  .bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-hint);
+  }
+  .quality-msg {
+    margin-top: 10px;
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    line-height: 1.5;
+  }
+  .quality-msg.warn { background: var(--amber-soft); color: var(--amber-text); border: 1px solid var(--amber-border); }
+  .quality-msg.ok { background: var(--green-soft); color: var(--green-text); border: 1px solid var(--green-border); }
+  .quality-msg.bad { background: var(--red-soft); color: var(--red-text); border: 1px solid var(--red-border); }
+
+  /* ── Final narrative ── */
+  .final-section { display: none; margin-top: 16px; }
+  .final-section.show { display: block; }
+  .source-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-left: 6px;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .source-ai { background: var(--purple-soft); color: var(--purple-mid); }
+  .source-own { background: var(--gray-100); color: var(--text-muted); }
+
+  /* ── Divider ── */
+  hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* ── Submit row ── */
+  .submit-row {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding-top: 8px;
+  }
+
+  /* ── IRR Dashboard ── */
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px,1fr)); gap: 10px; margin: 16px 0; }
+  .metric-card {
+    background: var(--gray-100);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .metric-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  .metric-val { font-size: 22px; font-weight: 500; }
+  .metric-val.warn { color: #ba7517; }
+  .metric-val.danger { color: #a32d2d; }
+
+  .irr-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+  .irr-name { width: 120px; color: var(--text-muted); flex-shrink: 0; font-size: 12px; }
+  .irr-name.flag { color: #a32d2d; font-weight: 500; }
+  .irr-bar-bg { flex: 1; height: 6px; background: var(--gray-200); border-radius: 3px; }
+  .irr-bar-fill { height: 100%; border-radius: 3px; }
+  .irr-val { width: 32px; text-align: right; font-size: 12px; color: var(--text-muted); flex-shrink: 0; }
+  .irr-val.flag { color: #a32d2d; font-weight: 500; }
+
+  .alert-box {
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--amber-text);
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  /* ── AIM-ENGAGE branding strip ── */
+  .aim-strip {
+    background: var(--navy);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0;
+  }
+  .aim-logo {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gold-light);
+    letter-spacing: .8px;
+  }
+  .aim-logo span { color: rgba(255,255,255,0.5); font-weight: 400; margin-left: 6px; font-size: 11px; letter-spacing: 0; }
+  .aim-badge {
+    font-size: 10px;
+    background: rgba(201,168,76,0.2);
+    color: var(--gold-light);
+    border: 1px solid rgba(201,168,76,0.3);
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: .3px;
+  }
+
+  .branded-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .branded-card .card {
+    border: none;
+    border-radius: 0;
+    margin-bottom: 0;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .btn-row { flex-direction: column; }
+    .btn { justify-content: center; }
+    .irr-name { width: 90px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Canvas chrome -->
+<div class="canvas-topbar">
+  <span class="canvas-logo">CANVAS</span>
+  <span class="canvas-sep">›</span>
+  <span class="canvas-crumb">Endocrinology Fellowship</span>
+  <span class="canvas-sep">›</span>
+  <span class="canvas-crumb">AIM-ENGAGE Module 1</span>
+  <span class="canvas-sep">›</span>
+  <span class="canvas-crumb active">Evaluation Practice</span>
+</div>
+
+<div class="canvas-subnav">
+  <div class="subnav-tab active" onclick="showTab('eval',this)">Evaluation form</div>
+  <div class="subnav-tab" onclick="showTab('dash',this)">CCC dashboard</div>
+  <div class="subnav-tab" onclick="showTab('guide',this)">OBSERVE–MAP–GUIDE reference</div>
+</div>
+
+<!-- ═══ MAIN LAYOUT ═══ -->
+<div class="layout">
+
+  <!-- ══ PANEL: Evaluation form ══ -->
+  <div id="panel-eval" class="panel active">
+
+    <div class="page-title">Trainee evaluation — rotation assessment</div>
+    <div class="page-meta">
+      <span>Trainee: <strong>Fellow A</strong></span>
+      <span>Rotation: Diabetes &amp; Endocrinology Inpatient</span>
+      <span>Block 3 &nbsp;·&nbsp; Academic Year 2024–25</span>
+    </div>
+
+    <!-- Branded form card -->
+    <div class="branded-card">
+      <div class="aim-strip">
+        <span class="aim-logo">AIM-ENGAGE <span>AI-assisted evaluation</span></span>
+        <span class="aim-badge">AI Draft — Faculty Review Required</span>
+      </div>
+
+      <div class="card">
+
+        <!-- Milestone area -->
+        <div class="field">
+          <div class="label">Milestone area <span class="required">*</span></div>
+          <div class="tag-row">
+            <span class="tag blue">PC-1: History &amp; Physical</span>
+            <span class="tag blue">MK-1: Medical Knowledge</span>
+            <span class="tag purple" id="ai-tag" style="display:none">
+              <span class="ai-chip">AI</span> ICS-1: Communication
+            </span>
+            <button class="btn btn-ai" id="btn-suggest" onclick="suggestMilestone()">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 1.5"/></svg>
+              Suggest milestone
+            </button>
+          </div>
+        </div>
+
+        <hr>
+
+        <!-- Milestone level -->
+        <div class="field">
+          <div class="label">Milestone level <span class="required">*</span></div>
+          <div class="rating-row">
+            <button class="rating-btn" onclick="selectLevel(this)">Level 1</button>
+            <button class="rating-btn" onclick="selectLevel(this)">Level 2</button>
+            <button class="rating-btn sel" onclick="selectLevel(this)">Level 3</button>
+            <button class="rating-btn" onclick="selectLevel(this)">Level 4</button>
+            <button class="rating-btn" onclick="selectLevel(this)">Level 5</button>
+          </div>
+        </div>
+
+        <hr>
+
+        <!-- Raw notes -->
+        <div class="field">
+          <div class="label">Your notes <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-hint)">(rough — AI will structure these)</span></div>
+          <textarea id="raw-notes" rows="3" oninput="scoreNarrative()" placeholder="Type your initial observations here...">Fellow A managed a complex T2DM inpatient case well. Good communication with the patient about insulin initiation. Could improve on addressing carb counting with dietitian referral.</textarea>
+        </div>
+
+        <!-- Draft button -->
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-ai" id="btn-draft" onclick="generateDraft()">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12L6 8l2 2 4-5"/><path d="M13 3l-1 1"/></svg>
+            Draft narrative
+          </button>
+          <span style="font-size:12px;color:var(--text-hint)">AI generates behavior-specific language · you review and edit</span>
+        </div>
+
+        <!-- AI draft box -->
+        <div class="ai-draft" id="ai-draft-box">
+          <div class="ai-draft-header">
+            <div class="ai-draft-label">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#534ab7" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 1.5"/></svg>
+              AI Draft — Faculty Review Required
+            </div>
+          </div>
+          <div class="ai-draft-text" id="draft-text">
+            During the inpatient diabetes rotation, Fellow A demonstrated competency in managing a complex T2DM case, including appropriate insulin initiation and titration. The fellow communicated effectively with the patient using clear, jargon-free language to explain the rationale for insulin therapy, consistent with ICS-1 Level 3 expectations. A developmental opportunity was identified: Fellow A did not independently initiate a dietitian referral for structured carbohydrate counseling — an action expected at Level 3–4 for comprehensive diabetes transition planning. Recommended next step: Fellow A should practice proactive multidisciplinary team coordination in the next rotation block, with faculty check-in at mid-block.
+          </div>
+          <div class="ai-warn">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#534ab7" stroke-width="1.5" style="flex-shrink:0;margin-top:1px"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5.5v.5"/></svg>
+            This draft was generated from your notes. You must review and edit before submitting. Your submitted version is the official record — not this draft.
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-accept" onclick="acceptDraft()">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l4 4 6-7"/></svg>
+              Accept &amp; use
+            </button>
+            <button class="btn btn-ghost" onclick="editDraft()">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 3l2 2-8 8H3v-2L11 3z"/></svg>
+              Edit draft
+            </button>
+            <button class="btn btn-reject" onclick="rejectDraft()">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+              Reject — write my own
+            </button>
+          </div>
+        </div>
+
+        <!-- Final narrative -->
+        <div class="final-section" id="final-section">
+          <div class="label" style="margin-top:16px">
+            Final narrative
+            <span class="source-badge" id="source-badge"></span>
+          </div>
+          <textarea id="final-text" rows="6" oninput="scoreNarrative()"></textarea>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Quality score card -->
+    <div class="quality-card">
+      <div class="quality-header">
+        <span class="quality-title">Documentation quality check</span>
+        <span class="quality-score" id="q-score" style="color:#ba7517">3 / 5</span>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-fill" id="q-bar" style="width:60%;background:#ba7517"></div>
+      </div>
+      <div class="bar-labels"><span>Vague</span><span>Specific</span></div>
+      <div class="quality-msg warn" id="q-msg">
+        Narrative could be stronger. Add a specific developmental recommendation or name the exact behavior you observed.
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="submit-row">
+      <button class="btn btn-ghost">Save draft</button>
+      <button class="btn btn-primary" style="padding:10px 24px;font-size:14px">Submit evaluation</button>
+    </div>
+
+  </div>
+
+  <!-- ══ PANEL: CCC Dashboard ══ -->
+  <div id="panel-dash" class="panel">
+
+    <div class="page-title">CCC inter-rater reliability dashboard</div>
+    <div class="page-meta">
+      <span>Milestone: PC-1 History &amp; Physical</span>
+      <span>Fellow A &nbsp;·&nbsp; Block 3</span>
+      <span>Program kappa target: ≥ 0.60</span>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Faculty rating distribution — PC-1</div>
+
+      <div class="irr-row">
+        <span class="irr-name">Dr. Shakil</span>
+        <div class="irr-bar-bg"><div class="irr-bar-fill" style="width:70%;background:#534ab7"></div></div>
+        <span class="irr-val">3.5</span>
+      </div>
+      <div class="irr-row">
+        <span class="irr-name">Dr. Patel</span>
+        <div class="irr-bar-bg"><div class="irr-bar-fill" style="width:70%;background:#534ab7"></div></div>
+        <span class="irr-val">3.5</span>
+      </div>
+      <div class="irr-row">
+        <span class="irr-name">Dr. Chen</span>
+        <div class="irr-bar-bg"><div class="irr-bar-fill" style="width:90%;background:#639922"></div></div>
+        <span class="irr-val">4.5</span>
+      </div>
+      <div class="irr-row">
+        <span class="irr-name flag">Dr. Williams</span>
+        <div class="irr-bar-bg"><div class="irr-bar-fill" style="width:30%;background:#e24b4a"></div></div>
+        <span class="irr-val flag">1.5</span>
+      </div>
+      <div class="irr-row">
+        <span class="irr-name">Dr. Nguyen</span>
+        <div class="irr-bar-bg"><div class="irr-bar-fill" style="width:64%;background:#534ab7"></div></div>
+        <span class="irr-val">3.2</span>
+      </div>
+
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-label">Program kappa</div>
+          <div class="metric-val warn">0.41</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Outlier flagged</div>
+          <div class="metric-val danger">1 faculty</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Evaluations reviewed</div>
+          <div class="metric-val">24</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Target kappa</div>
+          <div class="metric-val" style="color:#3b6d11">≥ 0.60</div>
+        </div>
+      </div>
+
+      <div class="alert-box">
+        <strong>CCC alert:</strong> Dr. Williams' ratings deviate &gt;1.5 levels from program mean on PC-1 across 6 evaluations. This level of deviation falls outside acceptable calibration range. Recommend individual calibration session prior to next CCC review cycle.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">AI narrative acceptance rates — Block 3</div>
+      <div style="font-size:13px;color:var(--text-muted);line-height:1.8">
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span>Accepted without revision</span><span style="font-weight:500;color:var(--text)">38%</span></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span>Accepted with edits</span><span style="font-weight:500;color:var(--text)">44%</span></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0"><span>Rejected — written from scratch</span><span style="font-weight:500;color:var(--text)">18%</span></div>
+      </div>
+      <div class="quality-msg ok" style="margin-top:12px">Over-reliance risk: Low. Faculty are actively editing and rejecting AI drafts, indicating appropriate critical engagement with AI-generated content.</div>
+    </div>
+
+  </div>
+
+  <!-- ══ PANEL: Reference guide ══ -->
+  <div id="panel-guide" class="panel">
+
+    <div class="page-title">OBSERVE–MAP–GUIDE framework</div>
+    <div class="page-meta"><span>Quick reference for milestone-aligned narrative feedback</span></div>
+
+    <div class="card">
+      <div style="display:grid;gap:12px">
+
+        <div style="background:#e6f1fb;border:1px solid #85b7eb;border-radius:var(--radius);padding:14px">
+          <div style="font-weight:500;color:#0c447c;margin-bottom:6px;font-size:13px">O — Observe</div>
+          <div style="font-size:13px;color:var(--text);line-height:1.6">Describe the specific behavior you observed. Name what the fellow did or did not do, in concrete terms. Avoid adjectives ("good," "excellent") — use verbs ("initiated," "failed to," "independently identified").</div>
+          <div style="margin-top:8px;font-size:12px;color:#185fa5;font-style:italic">"Fellow A initiated insulin titration independently and communicated the rationale to the patient using plain language."</div>
+        </div>
+
+        <div style="background:#eeedfe;border:1px solid #afa9ec;border-radius:var(--radius);padding:14px">
+          <div style="font-weight:500;color:#3c3489;margin-bottom:6px;font-size:13px">M — Map</div>
+          <div style="font-size:13px;color:var(--text);line-height:1.6">Map the behavior to the relevant ACGME milestone and level. Be explicit — name the milestone ID and level descriptor. This is what the CCC needs to make promotion decisions.</div>
+          <div style="margin-top:8px;font-size:12px;color:#3c3489;font-style:italic">"This is consistent with ICS-1 Level 3: communicates effectively with patients adapting to complexity."</div>
+        </div>
+
+        <div style="background:#eaf3de;border:1px solid #97c459;border-radius:var(--radius);padding:14px">
+          <div style="font-weight:500;color:#27500a;margin-bottom:6px;font-size:13px">G — Guide</div>
+          <div style="font-size:13px;color:var(--text);line-height:1.6">Provide a specific developmental next step. Not "needs improvement" — but what to practice, when, and how. This is the actionable feedback the fellow can actually use.</div>
+          <div style="margin-top:8px;font-size:12px;color:#3b6d11;font-style:italic">"Next step: practice initiating dietitian referrals proactively. Check in with attending at mid-block."</div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Endocrinology milestone quick reference</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead>
+            <tr style="background:var(--gray-100)">
+              <th style="padding:8px 10px;text-align:left;border:1px solid var(--border);color:var(--text-muted);font-weight:500">Milestone</th>
+              <th style="padding:8px 10px;text-align:left;border:1px solid var(--border);color:var(--text-muted);font-weight:500">Level 1–2</th>
+              <th style="padding:8px 10px;text-align:left;border:1px solid var(--border);color:var(--text-muted);font-weight:500">Level 3</th>
+              <th style="padding:8px 10px;text-align:left;border:1px solid var(--border);color:var(--text-muted);font-weight:500">Level 4–5</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding:8px 10px;border:1px solid var(--border);font-weight:500">PC-1</td>
+              <td style="padding:8px 10px;border:1px solid var(--border)">Gathers history with prompting</td>
+              <td style="padding:8px 10px;border:1px solid var(--border)">Independently organizes focused H&amp;P for complex cases</td>
+              <td style="padding:8px 10px;border:1px solid var(--border)">Teaches and models H&amp;P for trainees</td>
+            </tr>
+            <tr style="background:var(--gray-50)">
+              <td style="padding:8px 10px;border:1px solid var(--border);font-weight:500">MK-1</td>
+              <td style="padding:8px 10px;border:1px solid var(--border)">Recalls basic endocrine pathophysiology</td>
+              <td style="padding:8px 10px;border:1px solid var(--border)">Applies evidence-based management to typical cases</td>
+              <td style="padding:8px 10px;border:1px solid var(--border)">Manages rare/complex endocrine disorders independently</td>
+            </tr>
+            <tr>
+              <td style="padding:8px 10px;border:1px solid var(--border);font-weight:500">ICS-1</td>
+              <td style="padding:8px 10px;border:1px solid var(--border)">Communicates basic information to patients</td>
+              <td style="padding:8px 10px;border:1px solid var(--border)">Adapts communication to patient complexity and literacy</td>
+              <td style="padding:8px 10px;border:1px solid var(--border)">Role-models communication; handles conflict effectively</td>
+            </tr>
+            <tr style="background:var(--gray-50)">
+              <td style="padding:8px 10px;border:1px solid var(--border);font-weight:500">PROF-1</td>
+              <td style="padding:8px 10px;border:1px solid var(--border)">Demonstrates professional behavior with reminders</td>
+              <td style="padding:8px 10px;border:1px solid var(--border)">Consistently professional; addresses errors appropriately</td>
+              <td style="padding:8px 10px;border:1px solid var(--border)">Champions professionalism culture in the program</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- end layout -->
+
+<script>
+  function showTab(id, el) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.subnav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    el.classList.add('active');
+  }
+
+  function suggestMilestone() {
+    const btn = document.getElementById('btn-suggest');
+    btn.innerHTML = '<span class="spinner"></span> Analyzing notes...';
+    btn.disabled = true;
+    setTimeout(() => {
+      document.getElementById('ai-tag').style.display = 'inline-flex';
+      btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l4 4 6-7"/></svg> Suggested';
+      btn.disabled = false;
+    }, 1600);
+  }
+
+  function selectLevel(el) {
+    document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('sel'));
+    el.classList.add('sel');
+  }
+
+  function generateDraft() {
+    const btn = document.getElementById('btn-draft');
+    btn.innerHTML = '<span class="spinner"></span> Generating...';
+    btn.disabled = true;
+    setTimeout(() => {
+      document.getElementById('ai-draft-box').classList.add('show');
+      btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l4 4 6-7"/></svg> Draft generated';
+      btn.disabled = false;
+      document.getElementById('ai-draft-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 2000);
+  }
+
+  function acceptDraft() {
+    const text = document.getElementById('draft-text').innerText;
+    document.getElementById('ai-draft-box').classList.remove('show');
+    const sec = document.getElementById('final-section');
+    sec.classList.add('show');
+    document.getElementById('final-text').value = text;
+    document.getElementById('source-badge').textContent = 'accepted from AI draft';
+    document.getElementById('source-badge').className = 'source-badge source-ai';
+    scoreNarrative();
+  }
+
+  function editDraft() {
+    const text = document.getElementById('draft-text').innerText;
+    document.getElementById('ai-draft-box').classList.remove('show');
+    const sec = document.getElementById('final-section');
+    sec.classList.add('show');
+    document.getElementById('final-text').value = text;
+    document.getElementById('source-badge').textContent = 'editing AI draft';
+    document.getElementById('source-badge').className = 'source-badge source-ai';
+    document.getElementById('final-text').focus();
+    scoreNarrative();
+  }
+
+  function rejectDraft() {
+    document.getElementById('ai-draft-box').classList.remove('show');
+    const sec = document.getElementById('final-section');
+    sec.classList.add('show');
+    document.getElementById('final-text').value = '';
+    document.getElementById('source-badge').textContent = 'written from scratch';
+    document.getElementById('source-badge').className = 'source-badge source-own';
+    document.getElementById('final-text').focus();
+    scoreNarrative();
+  }
+
+  function scoreNarrative() {
+    const finalEl = document.getElementById('final-text');
+    const text = (finalEl && document.getElementById('final-section').classList.contains('show') && finalEl.value)
+      ? finalEl.value
+      : document.getElementById('raw-notes').value;
+
+    let score = 1.5;
+    const t = text.toLowerCase();
+    ['demonstrated','communicated','performed','initiated','managed','identified','articulated','independently','did not','failed to'].forEach(w => { if (t.includes(w)) score += 0.35; });
+    ['during','rotation','case','inpatient','outpatient','block','when','while'].forEach(w => { if (t.includes(w)) score += 0.15; });
+    ['recommend','next step','opportunity','develop','practice','goal'].forEach(w => { if (t.includes(w)) score += 0.25; });
+    ['level','milestone','pc-','mk-','ics-','prof-'].forEach(w => { if (t.includes(w)) score += 0.3; });
+    score = Math.min(5, Math.round(score * 2) / 2);
+
+    const pct = (score / 5) * 100;
+    const bar = document.getElementById('q-bar');
+    const scoreEl = document.getElementById('q-score');
+    const msgEl = document.getElementById('q-msg');
+
+    bar.style.width = pct + '%';
+
+    if (score >= 4) {
+      bar.style.background = '#639922';
+      scoreEl.style.color = '#3b6d11';
+      scoreEl.textContent = score + ' / 5';
+      msgEl.className = 'quality-msg ok';
+      msgEl.textContent = 'Documentation meets specificity standards. Observable behavior, milestone mapping, and developmental recommendation are all present.';
+    } else if (score >= 3) {
+      bar.style.background = '#ba7517';
+      scoreEl.style.color = '#ba7517';
+      scoreEl.textContent = score + ' / 5';
+      msgEl.className = 'quality-msg warn';
+      msgEl.textContent = 'Narrative could be stronger. Add a specific developmental recommendation or name the exact behavior observed.';
+    } else {
+      bar.style.background = '#e24b4a';
+      scoreEl.style.color = '#a32d2d';
+      scoreEl.textContent = score + ' / 5';
+      msgEl.className = 'quality-msg bad';
+      msgEl.textContent = 'Narrative lacks observable behavioral anchors. Consider adding what you saw, in what context, and what the developmental implication is.';
+    }
+  }
+
+  scoreNarrative();
+</script>
+
+</body>
+</html>
